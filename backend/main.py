@@ -1,4 +1,7 @@
+import time
+from typing import List, Dict
 from fastapi import FastAPI
+from ddgs import DDGS
 
 app = FastAPI()
 
@@ -8,6 +11,14 @@ def read_root():
     return {"Hello": "World"}
 
 
-@app.get("/items/{item_id}")
-def read_item(item_id: int, q: str | None = None):
-    return {"item_id": item_id, "q": q}
+@app.get("/web-search/{topic}")
+def web_search(topic: str) -> List[Dict]:
+    ddgs = DDGS()
+    try:
+        results = ddgs.text(topic, max_results=10, backend="bing,brave,yahoo")
+    except:
+        pass # if error come do nothing 
+    finally:
+        time.sleep(3) 
+    return results
+
